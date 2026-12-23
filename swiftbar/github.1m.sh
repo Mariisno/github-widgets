@@ -50,21 +50,27 @@ echo "${menu% }"
 echo "---"
 
 # --- Nedtrekk ---
+# SwiftBar leser "|", linjeskift og "-" først på linja som sin egen formatering.
+# Titler er fri tekst, så de vaskes før de skrives ut.
+VASK='
+  def tekst: tostring | gsub("[[:cntrl:][:space:]]+"; " ") | gsub("\\|"; "¦") | sub("^[-[:space:]]+"; "");
+  def lenke: tostring | if test("^https://[^|[:space:]]+$") then . else "https://github.com/notifications" end;
+'
 print_section() { # $1=tittel $2=jq-filter
   echo "$1"
-  local lines; lines="$(echo "$DATA" | jq -r "$2")"
+  local lines; lines="$(echo "$DATA" | jq -r "$VASK $2")"
   if [[ -n "$lines" ]]; then echo "$lines"; else echo "(ingen) | color=gray"; fi
   echo "---"
 }
 
 print_section "🔔 Notifications ($nNotif)" \
-  '.notifications[] | "\(.title)  ·  \(.repo) | href=\(.url) | length=50"'
+  '.notifications[] | "\(.title | tekst)  ·  \(.repo | tekst) | href=\(.url | lenke) | length=50"'
 print_section "✓ Venter på din review ($nReview)" \
-  '.reviewRequested[] | "#\(.number) \(.title)  ·  \(.repo) | href=\(.url) | length=50"'
+  '.reviewRequested[] | "#\(.number) \(.title | tekst)  ·  \(.repo | tekst) | href=\(.url | lenke) | length=50"'
 print_section "⊙ Dine åpne PR-er ($nMine)" \
-  '.myPullRequests[] | "#\(.number) \(.title)  ·  \(.repo) | href=\(.url) | length=50"'
+  '.myPullRequests[] | "#\(.number) \(.title | tekst)  ·  \(.repo | tekst) | href=\(.url | lenke) | length=50"'
 print_section "◇ Tildelte issues ($nIssues)" \
-  '.assignedIssues[] | "#\(.number) \(.title)  ·  \(.repo) | href=\(.url) | length=50"'
+  '.assignedIssues[] | "#\(.number) \(.title | tekst)  ·  \(.repo | tekst) | href=\(.url | lenke) | length=50"'
 
 echo "↻ Oppdatert $updated | color=gray"
 echo "Åpne GitHub | href=https://github.com/notifications"
