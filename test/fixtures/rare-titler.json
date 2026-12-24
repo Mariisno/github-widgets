@@ -1,0 +1,5 @@
+{"ok":true,"error":null,"updatedAt":"2026-06-30T14:32:00Z","updatedAtLocal":"14:32",
+ "notifications":[{"title":"--Tittel over\nto linjer","repo":"your-org/app","reason":"mention","url":"https://github.com/your-org/app/issues/142"}],
+ "reviewRequested":[],
+ "myPullRequests":[{"number":13,"title":"Første del | andre del","repo":"your-org/design","url":"https://github.com/your-org/design/pull/13"}],
+ "assignedIssues":[{"number":374,"title":"Vanlig tittel","repo":"your-org/app","url":"https://github.com/your-org/app/issues/374"}]}

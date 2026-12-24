@@ -22,5 +22,11 @@ errout="$(GH_WIDGET_DATA_FILE="$DIR/fixtures/error.json" "$SCRIPT")"
 echo "$errout" | head -1 | grep -q "⚠️ GitHub"; check "feil-tilstand viser ⚠️ i menylinjen" $?
 echo "$errout" | grep -q "Ikke innlogget"; check "feilmelding vises i nedtrekk" $?
 
+rare="$(GH_WIDGET_DATA_FILE="$DIR/fixtures/rare-titler.json" "$SCRIPT")"
+[[ "$(echo "$rare" | grep -c "Første del ¦ andre del")" -eq 1 ]]; check "loddrett strek i tittel vises som tekst" $?
+[[ "$(echo "$rare" | grep "del ¦" | grep -o "|" | wc -l)" -eq 2 ]]; check "raden har bare widgetens egne felt" $?
+echo "$rare" | grep -q "^Tittel over to linjer"; check "linjeskift og strek først i tittel fjernes" $?
+[[ "$(echo "$rare" | wc -l)" -eq "$(echo "$out" | wc -l)" ]]; check "en tittel blir aldri flere rader" $?
+
 if [[ $fail -eq 0 ]]; then echo "== ALLE OK =="; else echo "== NOEN FEILET =="; fi
 exit $fail

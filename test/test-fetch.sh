@@ -24,5 +24,16 @@ check "notif-URL er konvertert"         "$(echo "$out" | jq -r '.notifications[0
 check "notif-URL peker på github.com"   "$(echo "$out" | jq -r '.notifications[0].url')"         "https://github.com/your-org/app/issues/142"
 check "updatedAtLocal er satt"          "$(echo "$out" | jq -r '.updatedAtLocal' | grep -cE '^[0-9]{2}:[0-9]{2}$')" "1"
 
+# Et kall som feiler, skal ikke se ut som «ingen varsler»
+TMP="$(mktemp -d)"
+cp "$DIR"/fixtures/{notifications,review,mine}.json "$TMP/"   # issues mangler
+feilet="$(GH_FIXTURE_DIR="$TMP" "$ROOT/fetch-github.sh" 2>/dev/null)"
+check "feilet kall gir ok=false"        "$(echo "$feilet" | jq -r '.ok')"                       "false"
+check "feilen sier hva som manglet"     "$(echo "$feilet" | jq -r '.error' | grep -c 'issues')" "1"
+echo '{"message":"Not Found"}' > "$TMP/issues.json"
+feilet="$(GH_FIXTURE_DIR="$TMP" "$ROOT/fetch-github.sh" 2>/dev/null)"
+check "svar som ikke er en liste gir ok=false" "$(echo "$feilet" | jq -r '.ok')"                "false"
+rm -rf "$TMP"
+
 if [[ $fail -eq 0 ]]; then echo "== ALLE OK =="; else echo "== NOEN FEILET =="; fi
 exit $fail

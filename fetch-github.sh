@@ -43,17 +43,21 @@ if [[ -z "${GH_FIXTURE_DIR:-}" ]]; then
   gh auth status >/dev/null 2>&1 || { emit_error "Ikke innlogget i gh (kjør: gh auth login)"; exit 0; }
 fi
 
-# Hent rådata; fall tilbake til tom array ved feil
-notifications_raw="$(_fetch notifications gh api notifications 2>/dev/null)" || notifications_raw="[]"
-review_raw="$(_fetch review gh search prs --review-requested=@me --state=open --owner="$ORG" --limit "$LIMIT" --json number,title,url,repository 2>/dev/null)" || review_raw="[]"
-mine_raw="$(_fetch mine gh search prs --author=@me --state=open --owner="$ORG" --limit "$LIMIT" --json number,title,url,repository 2>/dev/null)" || mine_raw="[]"
-issues_raw="$(_fetch issues gh search issues --assignee=@me --state=open --owner="$ORG" --limit "$LIMIT" --json number,title,url,repository,isPullRequest 2>/dev/null)" || issues_raw="[]"
+# Hent rådata. Feiler ett kall, melder vi feil: et tomt svar ville sett ut som «alt er rolig».
+hent() { # $1=navn i feilmeldingen, resten=argumenter til _fetch
+  local navn="$1" svar; shift
+  if ! svar="$(_fetch "$@" 2>/dev/null)" || ! jq -e 'type == "array"' >/dev/null 2>&1 <<<"$svar"; then
+    emit_error "Fikk ikke hentet $navn fra GitHub (sjekk nettet, eller kjør: gh api rate_limit)"
+    return 1
+  fi
+  printf '%s' "$svar"
+}
 
-# Tomme strenger → tom array (beskytter --argjson)
-[[ -z "$notifications_raw" ]] && notifications_raw="[]"
-[[ -z "$review_raw"        ]] && review_raw="[]"
-[[ -z "$mine_raw"          ]] && mine_raw="[]"
-[[ -z "$issues_raw"        ]] && issues_raw="[]"
+# Ved feil er det feilmeldingen fra hent() som ligger i variabelen
+notifications_raw="$(hent "varsler" notifications gh api notifications)" || { echo "$notifications_raw"; exit 0; }
+review_raw="$(hent "reviews" review gh search prs --review-requested=@me --state=open --owner="$ORG" --limit "$LIMIT" --json number,title,url,repository)" || { echo "$review_raw"; exit 0; }
+mine_raw="$(hent "PR-er" mine gh search prs --author=@me --state=open --owner="$ORG" --limit "$LIMIT" --json number,title,url,repository)" || { echo "$mine_raw"; exit 0; }
+issues_raw="$(hent "issues" issues gh search issues --assignee=@me --state=open --owner="$ORG" --limit "$LIMIT" --json number,title,url,repository,isPullRequest)" || { echo "$issues_raw"; exit 0; }
 
 UPDATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 UPDATED_LOCAL="$(date +%H:%M)"

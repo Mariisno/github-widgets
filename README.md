@@ -97,7 +97,7 @@ Du skal få et JSON-objekt med `ok: true` og dine issues/PR-er/varsler.
 | **Übersicht viser ingenting** | Du ser på et vindu, ikke skrivebordet. `fn + F11`. Hvis fortsatt tomt: avslutt og åpne Übersicht på nytt (den skanner nye widgets ved oppstart). |
 | **Klikk på fliser gjør ingenting** | Krever nyere Übersicht (importerer `run` fra `uebersicht`). Oppdater appen. |
 | **SwiftBar viser `⚠️ GitHub`** | Klikk for å se feilen. Vanligvis: ikke innlogget – kjør `gh auth login`. |
-| **Tomme tall / `gh`-feil** | Du kan ha nådd GitHubs rate-limit (5000/time, nullstilles hver time). Sjekk: `gh api rate_limit`. Normal bruk treffer ikke taket. |
+| **«Fikk ikke hentet …»** | Du kan ha nådd GitHubs rate-limit (5000/time, nullstilles hver time). Sjekk: `gh api rate_limit`. Normal bruk treffer ikke taket. |
 | **Übersicht-mappa finnes ikke** | Åpne Übersicht én gang først, kjør så `./install.sh` på nytt. |
 
 ---
